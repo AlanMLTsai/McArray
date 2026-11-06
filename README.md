@@ -1,6 +1,6 @@
 # 麥香行列 McArray
 
-**目前為發布準備階段。** 原始碼及安裝包已在本機驗證，0.6.5 舊版更新與改名驗收已通過；部分碼表的再散布說明仍待確認，尚未公開發布。
+**0.6.5 社群試用版。** 原始碼及安裝包已在本機驗證，舊版更新與改名驗收已通過。碼表與聯想詞的來源及再散布依據見 [致謝與第三方資料](docs/THIRD_PARTY.md)。
 
 供 Apple Silicon Mac 使用的行列30輸入法。免費提供原始碼與安裝包，以 OpenVanilla 為基礎，採用本專案改寫的 Rust 輸入核心，並使用小麥注音的注音查字資料。
 
@@ -10,7 +10,7 @@
 
 目前版本：**0.6.5（build 22），社群試用版**。
 
-正式發布後，請在本專案的 [Releases 版本下載頁](https://github.com/AlanMLTsai/McArray/releases)取得 `McArray-0.6.5-mac-arm64.pkg`。GitHub 的「Code → Download ZIP」是原始碼，安裝時請選副檔名為 `.pkg` 的檔案。
+請在本專案的 [Releases 版本下載頁](https://github.com/AlanMLTsai/McArray/releases)取得 `McArray-0.6.5-mac-arm64.pkg`。GitHub 的「Code → Download ZIP」是原始碼，安裝時請選副檔名為 `.pkg` 的檔案。
 
 - 適用於 Apple Silicon（M 系列晶片）Mac；本版沒有 Intel Mac 或 Windows 安裝包。
 - App 使用本機完整性簽章；安裝包未使用 Apple Developer ID 簽署，亦未經 Apple 公證。

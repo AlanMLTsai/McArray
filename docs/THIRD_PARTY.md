@@ -21,16 +21,28 @@ McBopomofo：[原始碼](https://github.com/openvanilla/McBopomofo/tree/18e2060d
 
 | 檔案 | 來源說明 |
 | --- | --- |
-| `array30.cin` | 來自上述固定版本 OpenVanilla；檔頭標示行列30 v2026-1.02、2026-04-07，原維護來源為 [gontera/array30](https://github.com/gontera/array30)。 |
+| `array30.cin` | 來自上述固定版本 OpenVanilla；檔頭標示行列30 v2026-1.02、2026-04-07。原維護來源為 [gontera/array30](https://github.com/gontera/array30)，再散布依據見下方行列公開授權與維護者說明。 |
 | `array-shortcode.cin` | OpenVanilla 保留的行列簡碼表，原檔記載由行列科技的 `arrayhw.txt` 轉換及後續修訂。 |
 | `array-special.cin` | 老刀（gontera）依行列官方 V201509 編製的特別碼表，原檔保留對廖明德先生的致謝。 |
 | `array-phrase.cin` | 原來源為 gontera/array30 的 2021-07-25 詞庫。維護者 README 記載廖明德先生同意無償供第三方行列輸入法採用。 |
-| `associated-phrases.cin` | 保留自固定提交的 OpenVanilla 聯想詞表。 |
+| `associated-phrases.cin` | OpenVanilla 於 `3575f31d53f1b48a06620422df38481054334374` 由 McBopomofo `969bc7fb3686e1519489b7fb558f2d6b0e839410` 的 `Source/Data/phrase.occ` 產生；適用該來源的 MIT，原授權另存於 [McBopomofo 聯想詞授權](licenses/McBopomofo-AssociatedPhrases-LICENSE.txt)。 |
 | `phonetic.cin` | 由上述 McBopomofo 的 `BPMFBase.txt` 與 `phrase.occ` 單字資料生成；來源雜湊、列數及排序規則見 `ime/LookupData/SOURCES.json`。未包含其整套詞句模型或私人學習資料。 |
 
-各資料檔的逐檔 SHA-256 列於 `SOURCE_MANIFEST.json`。一般碼、簡碼、特別碼及聯想詞表沒有在這些檔案中另列統一的標準授權名稱；本專案保留其來源聲明，沒有替資料擁有人另作授權。公開發行前，維護者應完成此部分的再散布條件確認。
+各資料檔的逐檔 SHA-256 列於 `SOURCE_MANIFEST.json`。2026-11-07 已核對下列第一方來源，補齊先前缺少的再散布依據。
 
-行列詞庫的公開說明可見 [碼表維護者 README](https://github.com/gontera/array30#readme)。碼表名稱與資料版本不因產品改名而更動。
+### 行列對照表與詞庫
+
+廖明德先生的 [Array Input Method Public License](https://www.array.com.tw/company/array_license.pdf)（2013-07-05 修訂）涵蓋行列輸入法的設計、對照表及相關資料，允許免費重製、修改及散布；不必另外索取授權書。若發行者提供支援或保證，須自行承擔責任。[官網資料庫](https://www.array.com.tw/BOX/BOX5.htm)也明載方法與對照表可免費納入各中文系統。
+
+碼表維護者的 [README](https://github.com/gontera/array30/blob/2e447f26079ddfea638d472e8faadefa953b7d64/README.md)說明提供資料供其他輸入法移植，並記載詞庫獲廖明德先生同意供第三方無償採用；其 [Wiki 首頁](https://github.com/gontera/array30/wiki)重申免費授權原則。McArray 據這些公開聲明沿用一般碼、簡碼、特別碼與詞庫，保留原檔註記，不把它們重新授權為 MIT，也不把 Wiki 教學文章納入發行物。
+
+### 聯想詞表
+
+[OpenVanilla 的產生紀錄](https://github.com/openvanilla/openvanilla/commit/3575f31d53f1b48a06620422df38481054334374)指定上述 McBopomofo 來源及轉換指令。[該來源的 MIT 原文](https://github.com/openvanilla/McBopomofo/blob/969bc7fb3686e1519489b7fb558f2d6b0e839410/LICENSE.txt)已隨本專案保存。
+
+以該版原始資料與 OpenVanilla 工具重建後，產物與本版 `associated-phrases.cin` 完全相同，SHA-256 為 `24e583855a1c5b743078ba6fa4704291502c6766e7c902080c2bb89bba38e09a`。聯想詞與注音查字使用不同年代的 McBopomofo 資料，兩者版本分開記錄。
+
+碼表名稱與資料版本不因產品改名而更動。本次只補文件與來源依據，沒有更換碼表或改變候選順序。
 
 ## 本專案新增內容
 

@@ -1,0 +1,35 @@
+{
+  "product_version": "0.6.6",
+  "product_build": "23",
+  "maintainer": "Gontera Yeh (gontera)",
+  "upstream_repository": "https://github.com/gontera/array30",
+  "upstream_commit": "2e447f26079ddfea638d472e8faadefa953b7d64",
+  "verified_on": "2026-11-07",
+  "general_table_version": "v2026-1.11",
+  "general_table_date": "2026-10-14",
+  "license_url": "https://www.array.com.tw/company/array_license.pdf",
+  "files": {
+    "array30.cin": {
+      "upstream_path": "OpenVanilla/array30-OpenVanilla-big.cin",
+      "url": "https://raw.githubusercontent.com/gontera/array30/2e447f26079ddfea638d472e8faadefa953b7d64/OpenVanilla/array30-OpenVanilla-big.cin",
+      "sha256": "9231ba863cb7d499ee4b49981967fa6193e2c07d9087dee0b81c253b706167b6",
+      "adoption": "updated"
+    },
+    "array-shortcode.cin": {
+      "upstream_path": "OpenVanilla/array-shortcode.cin",
+      "url": "https://raw.githubusercontent.com/gontera/array30/2e447f26079ddfea638d472e8faadefa953b7d64/OpenVanilla/array-shortcode.cin",
+      "sha256": "9ccac04ec93fdc511e32573c6a07c6c588a7b09903652da5ba39142be4e127bf",
+      "adoption": "unchanged; identical to upstream"
+    },
+    "array-special.cin": {
+      "upstream_path": "OpenVanilla/array-special.cin",
+      "url": "https://raw.githubusercontent.com/gontera/array30/2e447f26079ddfea638d472e8faadefa953b7d64/OpenVanilla/array-special.cin",
+      "sha256": "07da42f73be73ef3b6925fc96b093cfa35fc3f1931c34d3c4daa9893f1456835",
+      "adoption": "unchanged; identical to upstream"
+    }
+  },
+  "unchanged_other_tables": {
+    "array-phrase.cin": "54750dbad27af4ff8a6278816806548c3ab116ebf27981fa2ae320765785b982",
+    "associated-phrases.cin": "24e583855a1c5b743078ba6fa4704291502c6766e7c902080c2bb89bba38e09a"
+  }
+}

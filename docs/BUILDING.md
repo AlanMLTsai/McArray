@@ -38,7 +38,7 @@ python3 -B scripts/test.py
 python3 -B scripts/package.py
 ```
 
-完成後為 `dist/McArray-0.6.5-mac-arm64.pkg`，旁邊有 SHA-256 檢查碼。腳本會解包核對版本、識別碼、字表、檔案內容與權限。封裝完成不表示已安裝；安裝請依 [安裝說明](INSTALL.md)手動執行。
+完成後為 `dist/McArray-0.6.6-mac-arm64.pkg`，旁邊有 SHA-256 檢查碼。腳本會解包核對版本、識別碼、字表、檔案內容與權限。封裝完成不表示已安裝；安裝請依 [安裝說明](INSTALL.md)手動執行。
 
 ## 原始碼與版本
 

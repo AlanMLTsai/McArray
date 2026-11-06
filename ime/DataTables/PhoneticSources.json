@@ -1,0 +1,13 @@
+{
+  "repository": "https://github.com/openvanilla/McBopomofo",
+  "revision": "18e2060dd5d0b511753ad79a8fe0d112e944f1af",
+  "inputs": {
+    "Source/Data/BPMFBase.txt": "46e64a53dc9c6baa2cbe6e0b1af572f8ef6aafb50597178b5fd53df804316ce7",
+    "Source/Data/phrase.occ": "f3b52d572233ea2c0f2eac1872adfa2fbe2491d8ad051f875863217707561a0e",
+    "LICENSE.txt": "72ed32193b0c629def66df63791b2fb125946b593a3251380e6b949488f47b72"
+  },
+  "rows": 26493,
+  "characters": 21745,
+  "output_sha256": "6204948c387edae8ed39e801e7a5031328c2c9bcb4c9c1bfd8b2ee348f9e89ac",
+  "ordering": "Per reading: source single-character frequency descending, Unicode scalar ascending; no learning."
+}

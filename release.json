@@ -1,0 +1,13 @@
+{
+  "name": "麥香行列",
+  "slug": "McArray",
+  "version": "0.6.5",
+  "build": "22",
+  "architecture": "arm64",
+  "minimum_macos_build_target": "12.0",
+  "rust_version": "1.99.1",
+  "executable": "Array30RustTrial",
+  "bundle_id": "local.array30.inputmethod.RustTrial",
+  "installer_id": "local.array30.inputmethod.RustTrial.installer",
+  "install_path": "/Library/Input Methods/Array30RustTrial.app"
+}

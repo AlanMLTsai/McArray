@@ -1,0 +1,43 @@
+name: 問題回報
+description: 回報麥香行列的安裝或輸入問題
+title: "[問題] "
+body:
+  - type: markdown
+    attributes:
+      value: 請使用合成測試文字，不要附上私人詞庫、個人資料或工作機密。
+  - type: input
+    id: version
+    attributes:
+      label: 麥香行列版本
+      description: 從「關於麥香行列」查看；若無法安裝，請填下載的檔名。
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: macOS 版本與晶片
+      placeholder: "例如：macOS 27.2，Apple M4"
+    validations:
+      required: true
+  - type: input
+    id: app
+    attributes:
+      label: 發生問題的應用程式與版本
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: 操作步驟
+      description: 請依順序寫出按鍵、點選位置與測試文字。
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: 預期結果與實際結果
+    validations:
+      required: true
+  - type: textarea
+    id: message
+    attributes:
+      label: 提示文字或截圖
+      description: 若附截圖，請先遮住無關的私人內容。

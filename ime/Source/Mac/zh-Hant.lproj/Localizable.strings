@@ -1,0 +1,40 @@
+// Array30 UI strings, adapted from OpenVanilla.
+"About OpenVanilla" = "關於麥香行列";
+"After a candidate is chosen:" = "選完聯想字詞後：";
+"Alphanumeric keyboard layout:" = "英數字鍵盤配置：";
+"Always use the keyboard layout when Shift key is pressed" = "按下 Shift 時固定使用";
+"Array30 - %@" = "麥香行列－%@";
+"Associated Phrases" = "聯想詞";
+"Both space and the first key selects the first candidate" = "空白鍵與原本第一個選字鍵都選第一個字詞";
+"Candidate list font size:" = "選字窗字體大小：";
+"Candidate list style:" = "選字窗樣式：";
+"Convert Simplified Chinese to Traditional" = "簡體轉繁體";
+"Convert Traditional Chinese to Simplified" = "繁體轉簡體";
+"Convert Full-Width Punctuation to Half-Width" = "全形轉半形";
+"Convert Half-Width Punctuation to Full-Width" = "半形轉全形（Shift＋空白）";
+"Disabled" = "不使用";
+"Feedback:" = "音效：";
+"General Settings" = "一般設定";
+"Horizontal" = "橫式";
+"Keep showing new candidates" = "繼續提供聯想字詞";
+"Only allow the shortest combination" = "僅允許以特別碼輸入有特別碼的漢字";
+"OpenVanilla Preferences…" = "麥香行列偏好設定…";
+"Original first key selects the second candidate" = "原本第一個選字鍵選第二個字詞";
+"Play sound on input error" = "輸入錯誤時發出警告聲";
+"Prompt for a shorter combination if available" = "特別碼提示";
+"Selection keys:" = "選字鍵：";
+"Space selects the first candidate when there's only one page" = "如果候選字詞只有一頁，按空白鍵送出第一詞";
+"Use space as the first candidate key:" = "使用空白鍵選第一個候選字詞：";
+"User Guide" = "使用手冊";
+"Vertical" = "直式";
+"Array30" = "麥香行列";
+"Zhuyin - Traditional" = "繁體注音";
+"Ready" = "可使用";
+"Unavailable (shortcut registration failed)" = "無法啟用：系統未接受這組快捷鍵";
+"Add this input source in Keyboard settings" = "請先在鍵盤設定加入此輸入來源";
+
+"McBopomofo" = "小麥注音";
+"Open preferences from the input source menu to see shortcut status." = "請從輸入來源選單開啟偏好設定，以查看快捷鍵狀態。";
+"Enable associated phrases" = "啟用聯想詞";
+
+"Unable to open preferences." = "無法開啟偏好設定。";

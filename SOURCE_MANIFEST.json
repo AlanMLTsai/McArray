@@ -24,6 +24,7 @@
     }
   },
   "files": {
+    ".gitattributes": "aefa00db82095a624e84a6c27409a76a43c429ea7366b93caf787a96e7613f58",
     ".github/ISSUE_TEMPLATE/bug_report.yml": "9ea4d4d212e3bc94043de03477a1f02f3a44b0a76c7e3780838260fba4050f36",
     ".gitignore": "9808f1e304defa1ee65376ae44c6a9af257e24c47deaf1baf59aaa0876f155a4",
     "LICENSE": "3483365347f5d8e05c0abc7d63ddcbfc999f1d291010f32c82b83e05b3a37545",

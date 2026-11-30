@@ -17,6 +17,10 @@ enum { A30_OK=0, A30_INVALID_ARGUMENT=1, A30_BAD_HANDLE=2, A30_BAD_DATA=3,
 enum { A30_PENDING=0, A30_COMMITTED=1, A30_CANDIDATES=2, A30_NOTIFICATION=3 };
 enum { A30_SHIFT=1, A30_CAPS=2, A30_CONTROL=4, A30_ALT=8, A30_NUM=16, A30_COMMAND=32 };
 uint32_t a30_abi_version(void);
+/* Optional Mac host configuration, before any data, lookup or phrase handles
+ * are created. Newline-separated UTF-8 symbols, maximum 64 KiB. Omitting this
+ * call uses the bundled dictionaries as-is. Applies to symbol codes only. */
+A30Reply a30_configure_hidden_symbols(const uint8_t *bytes, uint64_t length);
 /* Additive ABI 1 personal phrases. Set uses code TAB phrase LF, at most 16 MiB.
  * Zero length clears the book and permits a null buffer. Invalid data leaves the
  * old book intact. Existing compositions keep their snapshot until completion.
@@ -50,7 +54,19 @@ A30Reply a30_context_reset(uint64_t context);
 A30Reply a30_key(uint64_t context, uint32_t code, uint32_t flags);
 /* Additive ABI 1: side 0 unknown, 1 left, 2 right, 3 both. Flags unchanged. */
 A30Reply a30_key_with_shift(uint64_t context, uint32_t code, uint32_t flags, uint32_t side);
+/* Read-only key preview for hosts such as TSF OnTestKeyDown. Same validation and
+ * Shift rules as a30_key_with_shift; value is 0/1 (not a result handle).
+ * Does not change composition, shared settings, personal phrases or delivery
+ * effects, and does not allocate a result handle. Process the actual key once. */
+A30Reply a30_key_would_handle(uint64_t context, uint32_t code, uint32_t flags, uint32_t side);
 A30Info a30_result_info(uint64_t result);
+/* Owned structured candidates, additive ABI 1. Metadata fields: 0=count of all
+ * candidates, 1=current page's start index, 2=selection keys per page.
+ * Candidate index is global; key slot is page-local and returns ASCII.
+ * Copy follows the same caller-owned UTF-8 rules as a30_result_copy. */
+A30Reply a30_result_candidate_meta(uint64_t result, uint32_t field);
+A30Reply a30_result_candidate_key(uint64_t result, uint32_t slot);
+A30Reply a30_result_candidate_copy(uint64_t result, uint32_t index, uint8_t *destination, uint64_t capacity);
 A30Reply a30_result_copy(uint64_t result, uint32_t field, uint8_t *destination, uint64_t capacity);
 A30Reply a30_result_release(uint64_t result);
 #ifdef ARRAY30_TEST_HOOKS

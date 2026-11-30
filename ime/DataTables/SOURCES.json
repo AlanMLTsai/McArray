@@ -1,6 +1,6 @@
 {
-  "product_version": "0.6.6",
-  "product_build": "23",
+  "product_version": "0.6.8",
+  "product_build": "25",
   "maintainer": "Gontera Yeh (gontera)",
   "upstream_repository": "https://github.com/gontera/array30",
   "upstream_commit": "2e447f26079ddfea638d472e8faadefa953b7d64",
@@ -12,8 +12,10 @@
     "array30.cin": {
       "upstream_path": "OpenVanilla/array30-OpenVanilla-big.cin",
       "url": "https://raw.githubusercontent.com/gontera/array30/2e447f26079ddfea638d472e8faadefa953b7d64/OpenVanilla/array30-OpenVanilla-big.cin",
-      "sha256": "9231ba863cb7d499ee4b49981967fa6193e2c07d9087dee0b81c253b706167b6",
-      "adoption": "updated"
+      "sha256": "92e8e80fd3dbefb1a5e5f19d259d33cc81c37a3969f377bd354d58dc26ce57cb",
+      "adoption": "21 symbol entries removed for macOS",
+      "upstream_sha256": "9231ba863cb7d499ee4b49981967fa6193e2c07d9087dee0b81c253b706167b6",
+      "exclusions": "../SymbolData/macos-exclusions.json"
     },
     "array-shortcode.cin": {
       "upstream_path": "OpenVanilla/array-shortcode.cin",

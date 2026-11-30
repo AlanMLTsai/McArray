@@ -2,6 +2,13 @@ import Cocoa
 if CommandLine.arguments.dropFirst().first == AboutApplication.argument {
     AboutApplication.run()
 }
+let hidden = SymbolCatalog.selection.unavailableOnThisMac.sorted().joined(separator: "\n")
+if !hidden.isEmpty {
+    let reply = Array(hidden.utf8).withUnsafeBufferPointer {
+        a30_configure_hidden_symbols($0.baseAddress, UInt64($0.count))
+    }
+    precondition(reply.status == A30_OK)
+}
 import Cocoa
 if CommandLine.arguments.dropFirst().first == PersonalPhrasesApplication.argument {
     PersonalPhrasesApplication.run()

@@ -101,9 +101,15 @@ pub struct PhraseSuggester {
 impl PhraseSuggester {
     /// Uses the same resources as the installed input method, never teaching data.
     pub fn load(resources: impl AsRef<Path>) -> Result<Self, Error> {
+        Self::load_with_hidden_symbols(resources, &HashSet::new())
+    }
+    pub fn load_with_hidden_symbols(
+        resources: impl AsRef<Path>,
+        hidden: &HashSet<String>,
+    ) -> Result<Self, Error> {
         let resources = resources.as_ref();
         Ok(Self {
-            lookup: Lookup::load(resources, false)?,
+            lookup: Lookup::load_with_hidden_symbols(resources, false, hidden)?,
             phrases: Table::load(resources.join("Array/array-phrase.cin"))?,
         })
     }

@@ -1,38 +1,21 @@
-# 麥香行列 McArray 0.6.6（build 23）
+# 麥香行列 McArray 0.6.8（build 25）
 
-這是麥香行列預備提供的社群試用版本，GitHub Release 尚未發布。本版更新 Gontera Yeh（gontera／刀兄）的 v2026-1.11 鍵碼表，並補上開發緣起、名稱由來及致謝。
+適用於 Apple Silicon（M 系列晶片）Mac 的免費行列30輸入法社群試用版。按 Esc 下方的反引號鍵，選「常用符號」，即可輸入 ✓、✔、✗、✘ 或 ✉。
 
-## 下載
+## 下載與安裝
 
-- `McArray-0.6.6-mac-arm64.pkg`：Apple Silicon Mac 安裝包。
-- `McArray-0.6.6-mac-arm64.pkg.sha256`：對應檔案檢查碼。
-- `McArray-0.6.6-source.zip`：可獨立建置的原始碼，含新版鍵碼表、README 與來源授權。
-- `McArray-0.6.6-source.zip.sha256`：原始碼壓縮檔檢查碼。
-- `McArray-0.6.6-NOTICES.txt`：隨版本提供的來源與授權說明。
-- `SHA256SUMS.txt`：安裝包、原始碼壓縮檔與授權說明的 SHA-256。
+下載 `McArray-0.6.8-mac-arm64.pkg`，開啟安裝程式。完成後請保存工作、登出 macOS，再登入同一個帳號。舊版使用者的個人詞庫、設定及可顯示的常用符號會保留。[下載 Apple Silicon Mac 安裝包](https://github.com/AlanMLTsai/McArray/releases/download/v0.6.8/McArray-0.6.8-mac-arm64.pkg) ／ [安裝步驟](https://github.com/AlanMLTsai/McArray/blob/v0.6.8/docs/INSTALL.md)
 
-安裝包 SHA-256：
+App 使用本機完整性簽章。安裝包未使用 Apple Developer ID 簽署，也未經 Apple 公證。若 macOS 提示無法驗證開發者，可對照安裝說明中的系統畫面。
 
-```text
-285e6934caba725b665a303a608443649f27648d8770f667171cf78c43affb29
-```
+安裝包 SHA-256 為 `0b1015fb7fef8a1d56b030514b724cb04dd813349249f688154b9a3963984a71`。
 
-請先閱讀 [安裝與更新](https://github.com/AlanMLTsai/McArray/blob/main/docs/INSTALL.md)。既有 Rust 版使用者可直接更新，設定、個人詞庫與常用符號沿用；安裝後請保存工作、登出 macOS 再登入。
+## 這一版的符號表
 
-## 本版重點
+- 保留前版新增的 320 個符號。面板及行列鍵碼候選移除 20 個需要額外字型的符號，以及 1 個 Unicode 保留編號。
+- 在完成安裝與試打的 Apple M4 Max／macOS 27.2.1 上，15 個分類有 1,290 個符號。「常用符號」全頁共 26 個，每格均可辨認。其他 Mac 會依該機的系統字型篩選。
+- 若收藏過已移除的符號，原格留空。其餘收藏仍可用原來的數字鍵選取，字級也會保留。
 
-- 採用 v2026-1.11（2026-10-14）一般鍵碼表，加入「𫠞」（U+2B81E）與「㇯」（U+31EF）。
-- 符號面板共 991 個不同符號，新增符號可輸入及收藏；本機缺字時會顯示字元編號。
-- 簡碼及特別碼已與上游核對相同，詞庫、聯想詞及注音查字資料沿用原版本。
-- 保留行列查碼、候選提示、個人詞庫、批次匯入、符號分類、十格常用符號及日期時間等功能。
-- 本專案獨立維護，感謝 OpenVanilla、小麥注音、廖明德先生與行列碼表維護者的貢獻。
+## 原始碼與驗證
 
-## 使用範圍
-
-本版僅提供 Apple Silicon Mac 安裝包。App 使用本機完整性簽章；安裝包未使用 Apple Developer ID 簽署，亦未經 Apple 公證。首次下載可能出現系統提示，請依安裝說明處理。
-
-目前已驗證的環境與尚待回報項目見 [驗證範圍](https://github.com/AlanMLTsai/McArray/blob/main/docs/TESTING.md)。已知限制列於專案首頁；回報問題請附版本、macOS、使用的 App 與可重現步驟。
-
-## 來源與授權
-
-碼表採行列公開授權與維護者的公開使用聲明；聯想詞源自小麥注音並保留 MIT 原文。完整來源、版本與適用範圍見 [致謝與第三方資料](https://github.com/AlanMLTsai/McArray/blob/main/docs/THIRD_PARTY.md)。
+`McArray-0.6.8-source.zip` 包含原始碼及建置工具，`McArray-0.6.8-NOTICES.txt` 收錄來源與授權。安裝包及原始碼壓縮檔各附一份 `.sha256`，`SHA256SUMS.txt` 列出安裝包、原始碼壓縮檔與授權說明的檢查碼。[建置說明](https://github.com/AlanMLTsai/McArray/blob/v0.6.8/docs/BUILDING.md) ／ [測試範圍](https://github.com/AlanMLTsai/McArray/blob/v0.6.8/docs/TESTING.md) ／ [資料來源與致謝](https://github.com/AlanMLTsai/McArray/blob/v0.6.8/docs/THIRD_PARTY.md)

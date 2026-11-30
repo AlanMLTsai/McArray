@@ -78,9 +78,15 @@ pub struct Data {
 }
 impl Data {
     pub fn load(directory: impl AsRef<Path>) -> Result<Self, Error> {
+        Self::load_with_hidden_symbols(directory, &HashSet::new())
+    }
+    pub fn load_with_hidden_symbols(
+        directory: impl AsRef<Path>,
+        hidden: &HashSet<String>,
+    ) -> Result<Self, Error> {
         let directory = directory.as_ref();
         Self::from_tables([
-            Table::load(directory.join("array30.cin"))?,
+            Table::load_general(directory.join("array30.cin"), hidden)?,
             Table::load(directory.join("array-shortcode.cin"))?,
             Table::load(directory.join("array-special.cin"))?,
             Table::load(directory.join("array-phrase.cin"))?,
@@ -339,7 +345,7 @@ pub enum State {
 
 /// Observable host state. `committed` and counters may be drained between events.
 /// Keeping this bounded is the host's responsibility; benchmark cases reset it.
-#[derive(Default, Debug)]
+#[derive(Default, Debug, Clone)]
 pub struct View {
     pub pending: String,
     pub committed: String,
@@ -351,6 +357,7 @@ pub struct View {
     pub notices: u64,
 }
 
+#[derive(Clone)]
 pub struct Context {
     personal: Arc<PhraseBook>,
     next_personal: Option<Arc<PhraseBook>>,
@@ -362,6 +369,13 @@ pub struct Context {
     count: usize,
     prepared: bool,
     pub view: View,
+}
+/// Owned candidate data for native hosts; no parsing of display strings is needed.
+#[derive(Default)]
+pub struct CandidatePage {
+    pub items: Vec<String>,
+    pub selection_keys: Vec<u8>,
+    pub page_start: usize,
 }
 impl Default for Context {
     fn default() -> Self {
@@ -391,6 +405,28 @@ impl Context {
     }
     pub fn is_composing(&self) -> bool {
         self.state == State::Candidates
+    }
+    pub fn candidate_page(&self, data: &Data) -> CandidatePage {
+        if !self.view.visible {
+            return CandidatePage::default();
+        }
+        if self.state == State::Symbols {
+            CandidatePage {
+                items: data.symbols().to_vec(),
+                selection_keys: b"1234567890".to_vec(),
+                page_start: self.position,
+            }
+        } else {
+            CandidatePage {
+                items: self
+                    .candidates
+                    .iter()
+                    .map(|(_, value)| value.to_owned())
+                    .collect(),
+                selection_keys: data.selection.clone(),
+                page_start: self.position,
+            }
+        }
     }
     /// Preserve one immutable book throughout a composition, including paging.
     /// A saved update becomes visible after completion/cancellation, never midway.

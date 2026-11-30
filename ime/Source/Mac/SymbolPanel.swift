@@ -1,24 +1,4 @@
 import AppKit
-import CoreText
-
-enum SymbolGlyph {
-    private static var availability: [String: Bool] = [:]
-    static func isAvailable(_ value: String) -> Bool {
-        if let cached = availability[value] { return cached }
-        let font = CTFontCreateForString(NSFont.systemFont(ofSize: 32), value as CFString,
-                                        CFRange(location: 0, length: (value as NSString).length))
-        let codes = Array(value.unicodeScalars.filter { $0.value != 0xFE0E && $0.value != 0xFE0F }
-            .map(String.init).joined().utf16)
-        var glyphs = [CGGlyph](repeating: 0, count: codes.count)
-        let available = !(CTFontCopyPostScriptName(font) as String).contains("LastResort") &&
-            CTFontGetGlyphsForCharacters(font, codes, &glyphs, codes.count)
-        availability[value] = available
-        return available
-    }
-    static func code(_ value: String) -> String {
-        value.unicodeScalars.map { String(format: "U+%04X", $0.value) }.joined(separator: " ")
-    }
-}
 
 private final class SymbolSurface: NSVisualEffectView {
     weak var owner: SymbolPanel?
@@ -287,6 +267,10 @@ final class SymbolPanel: NSObject {
                                y: height - 94 - CGFloat(index / 5 + 1) * (cellHeight + 6),
                                width: cellWidth, height: cellHeight)
             let glyph = value ?? "空"
+#if A30_SYSTEM_SYMBOLS
+            button("symbol-\(index)", glyph, frame, size: min(CGFloat(model.pointSize), cellHeight - 13),
+                   highlighted: model.selection == index)
+#else
             let missing = value.map { !SymbolGlyph.isAvailable($0) } ?? false
             button("symbol-\(index)", missing ? SymbolGlyph.code(glyph) : glyph, frame,
                    size: missing ? 12 : min(CGFloat(model.pointSize), cellHeight - 13),
@@ -299,6 +283,7 @@ final class SymbolPanel: NSObject {
                 view.toolTip = "目前字型無法顯示 \(SymbolGlyph.code(glyph))，仍可選取並輸入原符號。"
                 view.setAccessibilityLabel(view.toolTip!)
             }
+#endif
             if model.category == 0, let view = buttons["symbol-\(index)"] {
                 let number = NSTextField(labelWithString: "\((index + 1) % 10)")
                 number.frame = NSRect(x: 4, y: max(0, cellHeight - 17), width: 12, height: 14)

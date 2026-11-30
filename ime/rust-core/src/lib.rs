@@ -7,7 +7,7 @@ pub mod engine;
 pub mod lookup;
 pub mod phrases;
 
-use std::{borrow::Cow, fmt, fs, path::Path};
+use std::{borrow::Cow, collections::HashSet, fmt, fs, path::Path};
 
 pub const MAX_FILE_BYTES: usize = 16 * 1024 * 1024;
 pub const MAX_KEY_BYTES: usize = 128;
@@ -136,6 +136,22 @@ pub struct Table {
 }
 
 impl Table {
+    /// The host may omit symbols its system font cannot display. Other input
+    /// codes keep their original candidates, including ordinary Chinese text.
+    fn load_general(path: impl AsRef<Path>, hidden: &HashSet<String>) -> Result<Self, Error> {
+        let mut table = Self::load(path)?;
+        if !hidden.is_empty() {
+            let mut entries = table.entries.into_vec();
+            entries.retain(|entry| {
+                let key = entry.key(&table.text).as_bytes();
+                let symbol_code = matches!(key, [b'w', b'0'..=b'9'] | [b'h', b'g', b'0'..=b'9']);
+                !symbol_code || !hidden.contains(entry.value(&table.text))
+            });
+            table.entries = entries.into_boxed_slice();
+        }
+        Ok(table)
+    }
+
     pub fn load(path: impl AsRef<Path>) -> Result<Self, Error> {
         use std::io::Read;
         let file = fs::File::open(path).map_err(|e| Error::new(None, e.to_string()))?;

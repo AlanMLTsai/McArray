@@ -1,0 +1,9 @@
+{
+  "missing_system_glyph": [
+    "337A", "3379", "33FF", "32CC", "32CE",
+    "1F582", "1F5B6", "1F5C0", "1F5C1", "1F5CB", "1F5CE",
+    "1F5D5", "1F5D6", "1F5D7", "1F5D9",
+    "2FFC", "2FFD", "2FFE", "2FFF", "31EF"
+  ],
+  "unassigned_unicode_18": ["2E9A"]
+}

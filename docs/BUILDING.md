@@ -5,7 +5,7 @@
 ## 前置條件
 
 - Apple Silicon Mac。
-- 完整 Xcode；目前驗證環境為 macOS 27.2、Xcode 27.2（27B52）。
+- 完整 Xcode。測試環境為 macOS 27.2.1、Xcode 27.2（27B52）。
 - Python 3.10 或更新版本。
 - 透過 rustup 安裝的 Rust **1.99.1**，包含該版本的標準函式庫授權文件。
 - 首次建置須能下載鎖定版本的 SQLite.swift **0.17.0**。唯一 Swift 遠端相依版本記錄於 `ime/Package.resolved`；Rust 核心沒有外部 crate 相依。
@@ -38,7 +38,7 @@ python3 -B scripts/test.py
 python3 -B scripts/package.py
 ```
 
-完成後為 `dist/McArray-0.6.6-mac-arm64.pkg`，旁邊有 SHA-256 檢查碼。腳本會解包核對版本、識別碼、字表、檔案內容與權限。封裝完成不表示已安裝；安裝請依 [安裝說明](INSTALL.md)手動執行。
+完成後為 `dist/McArray-0.6.8-mac-arm64.pkg`，旁邊有 SHA-256 檢查碼。腳本會解包核對版本、識別碼、字表、檔案內容與權限。安裝步驟見[安裝說明](INSTALL.md)。
 
 ## 原始碼與版本
 

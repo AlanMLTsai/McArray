@@ -33,18 +33,22 @@ final class FavoriteSymbolStore {
     }
     let url: URL
     private let allowed: Set<String>
+    private let retired: Set<String>
     private var original: Data?
     private var loaded = false
     private(set) var document = FavoriteSymbols()
-    init(url: URL = FavoriteSymbolStore.defaultURL, categories: [SymbolCategory]) {
+    init(url: URL = FavoriteSymbolStore.defaultURL, categories: [SymbolCategory],
+         retired: Set<String> = SymbolCatalog.retiredSymbols) {
         self.url = url
+        self.retired = retired
         allowed = Set(categories.flatMap(\.symbols))
     }
-    private func validate(_ next: FavoriteSymbols) throws {
+    private func validate(_ next: FavoriteSymbols, allowRetired: Bool = false) throws {
         let filled = next.slots.compactMap { $0 }
         guard next.version == 1, next.slots.count == 10,
               (24...40).contains(next.pointSize), Set(filled).count == filled.count,
-              filled.allSatisfy({ allowed.contains($0) }) else { throw SymbolStoreError.invalid }
+              filled.allSatisfy({ allowed.contains($0) || (allowRetired && retired.contains($0)) })
+        else { throw SymbolStoreError.invalid }
     }
     private func failure() -> SymbolStoreError { .io(String(cString: strerror(errno))) }
     private func bytes() throws -> Data? {
@@ -64,15 +68,24 @@ final class FavoriteSymbolStore {
         }
         return result
     }
+    func visibleFavorites(_ saved: FavoriteSymbols) -> FavoriteSymbols {
+        var next = saved
+        for index in next.slots.indices {
+            if let value = next.slots[index], retired.contains(value) { next.slots[index] = nil }
+        }
+        return next
+    }
     @discardableResult func reload() throws -> FavoriteSymbols {
         loaded = false
         let raw = try bytes()
-        let next: FavoriteSymbols
+        var next: FavoriteSymbols
         if let raw {
             do { next = try JSONDecoder().decode(FavoriteSymbols.self, from: raw) }
             catch { throw SymbolStoreError.invalid }
         } else { next = FavoriteSymbols() }
-        try validate(next)
+        try validate(next, allowRetired: true)
+        // Keep digit assignments and the original bytes for conflict detection until a normal save.
+        next = visibleFavorites(next)
         original = raw; document = next; loaded = true
         return next
     }
@@ -132,7 +145,10 @@ final class SymbolPanelModel {
     init(categories: [SymbolCategory], store: FavoriteSymbolStore) {
         self.categories = categories; self.store = store
         do { saved = try store.reload(); draft = saved }
-        catch { canSave = false; status = error.localizedDescription }
+        catch {
+            saved = store.visibleFavorites(FavoriteSymbols()); draft = saved
+            canSave = false; status = error.localizedDescription
+        }
     }
     func chooseCategory(_ index: Int) {
         guard (0...categories.count).contains(index) else { return }

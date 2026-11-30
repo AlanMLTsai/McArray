@@ -17,20 +17,22 @@ McBopomofo：[原始碼](https://github.com/openvanilla/McBopomofo/tree/18e2060d
 
 ## 碼表與詞庫
 
-McArray 0.6.6 採用 Gontera Yeh（gontera／刀兄）維護的行列30一般鍵碼表 **v2026-1.11（2026-10-14）**；簡碼及特別碼已與同一上游提交核對相同，其餘詞庫沿用原版本。各檔保留上游原始內容及來源註記，不將資料重新標成 MIT。
+McArray 0.6.8 以 Gontera Yeh（gontera／刀兄）維護的行列30一般鍵碼表 **v2026-1.11（2026-10-14）** 為基礎。Mac 版從一般鍵碼表移除 21 筆符號，簡碼、特別碼與其他詞庫沿用。各份資料保留原有授權與來源註記。
 
 | 檔案 | 來源說明 |
 | --- | --- |
-| `array30.cin` | 直接採用 Gontera Yeh（gontera／刀兄）的 [OpenVanilla 格式完整鍵碼表](https://github.com/gontera/array30/blob/2e447f26079ddfea638d472e8faadefa953b7d64/OpenVanilla/array30-OpenVanilla-big.cin)，版本 **v2026-1.11，2026-10-14**，上游提交 `2e447f26079ddfea638d472e8faadefa953b7d64`。除本地檔名外，內容完全相同。再散布依據見下方行列公開授權與維護者說明。 |
+| `array30.cin` | 上游為 Gontera Yeh（gontera／刀兄）的 v2026-1.11，提交 `2e447f26079ddfea638d472e8faadefa953b7d64`。Mac 版略去 20 個缺字符號及 1 個 Unicode 保留編號，其餘候選保留原來的順序。[上游原表](https://github.com/gontera/array30/blob/2e447f26079ddfea638d472e8faadefa953b7d64/OpenVanilla/array30-OpenVanilla-big.cin) ／ [移除清單](../ime/SymbolData/macos-exclusions.json) |
 | `array-shortcode.cin` | 原檔記載由行列科技的 `arrayhw.txt` 轉換及後續修訂；已核對與上述 gontera 固定提交的簡碼表逐位元組相同，本次無須更換。 |
 | `array-special.cin` | Gontera Yeh（gontera／刀兄）依行列官方 V201509 編製，保留對廖明德先生的致謝；已核對與上述固定提交相同，本次無須更換。 |
 | `array-phrase.cin` | 原來源為 gontera/array30 的 2021-07-25 詞庫。維護者 README 記載廖明德先生同意無償供第三方行列輸入法採用。 |
 | `associated-phrases.cin` | OpenVanilla 於 `3575f31d53f1b48a06620422df38481054334374` 由 McBopomofo `969bc7fb3686e1519489b7fb558f2d6b0e839410` 的 `Source/Data/phrase.occ` 產生；適用該來源的 MIT，原授權另存於 [McBopomofo 聯想詞授權](licenses/McBopomofo-AssociatedPhrases-LICENSE.txt)。 |
 | `phonetic.cin` | 由上述 McBopomofo 的 `BPMFBase.txt` 與 `phrase.occ` 單字資料生成；來源雜湊、列數及排序規則見 `ime/LookupData/SOURCES.json`。未包含其整套詞句模型或私人學習資料。 |
 
-本次碼表的固定來源、日期及逐檔 SHA-256 見 `ime/DataTables/SOURCES.json`；發行來源另以 `SOURCE_MANIFEST.json` 記錄全部檔案。`array30.cin` 的 SHA-256 為 `9231ba863cb7d499ee4b49981967fa6193e2c07d9087dee0b81c253b706167b6`。2026-11-07 已完成建置、全表查詢及新增字元的輸入／查碼驗證後更新本頁。
+上游一般鍵碼表的 SHA-256 為 `9231ba863cb7d499ee4b49981967fa6193e2c07d9087dee0b81c253b706167b6`。本版隨附的 `array30.cin` 為 `92e8e80fd3dbefb1a5e5f19d259d33cc81c37a3969f377bd354d58dc26ce57cb`。各檔雜湊可由來源清單核對。[鍵碼表來源](../ime/DataTables/SOURCES.json) ／ [發行檔案清單](../SOURCE_MANIFEST.json)
 
-相較 0.6.5 採用的 v2026-1.02，新版加入 `pjki → 𫠞`（U+2B81E），以及 `hg8 → ㇯`（U+31EF）。沒有刪除原有字碼；原有候選的相對順序保留，新字插入處後方的選號會順延。詳細歷程見[維護者更新說明](https://github.com/gontera/array30/blob/2e447f26079ddfea638d472e8faadefa953b7d64/OpenVanilla/README.md)。
+0.6.6 採用上游新增的 `pjki → 𫠞`（U+2B81E）與 `hg8 → ㇯`（U+31EF）。0.6.8 保留前者，將 U+31EF 列入 Mac 版移除清單。[維護者更新說明](https://github.com/gontera/array30/blob/2e447f26079ddfea638d472e8faadefa953b7d64/OpenVanilla/README.md)
+
+符號面板新增的 320 個符號依 Unicode 18.0.0 字元資料選取，資料的授權隨原始碼和 App 提供。[入選符號](../ime/SymbolData/priority-20261129.json) ／ [Unicode License](../ime/SymbolData/Unicode-LICENSE.txt)
 
 ### 行列對照表與詞庫
 
@@ -44,7 +46,6 @@ McArray 0.6.6 採用 Gontera Yeh（gontera／刀兄）維護的行列30一般鍵
 
 以該版原始資料與 OpenVanilla 工具重建後，產物與本版 `associated-phrases.cin` 完全相同，SHA-256 為 `24e583855a1c5b743078ba6fa4704291502c6766e7c902080c2bb89bba38e09a`。聯想詞與注音查字使用不同年代的 McBopomofo 資料，兩者版本分開記錄。
 
-產品版本與資料版本分開記錄：McArray 0.6.6 的一般鍵碼表為 v2026-1.11；聯想詞、注音查字及行列詞庫並未隨此更新更換。
 
 ## 本專案新增內容
 

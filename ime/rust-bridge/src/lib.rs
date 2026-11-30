@@ -1,14 +1,16 @@
 //! Narrow C ABI: thread-confined integer handles, owned snapshots and checked copies.
 //! Pointer operations are confined to the two documented byte-buffer entry points.
-use array30_core::engine::{Context, Data, Key, PunctuationSettings, Settings, State};
+use array30_core::engine::{
+    CandidatePage, Context, Data, Key, PunctuationSettings, Settings, State,
+};
 use array30_core::phrases::{MAX_PHRASE_BYTES, PhraseBook, PhraseSuggester};
 use std::{
     cell::RefCell,
-    collections::HashMap,
+    collections::{HashMap, HashSet},
     panic::{AssertUnwindSafe, catch_unwind},
     rc::Rc,
     sync::{
-        Arc,
+        Arc, OnceLock,
         atomic::{AtomicU64, Ordering},
     },
 };
@@ -23,6 +25,10 @@ pub const FAULTED: i32 = 6;
 pub const LIMIT: i32 = 7;
 const MAX_HANDLES: usize = 1024;
 static NEXT_ID: AtomicU64 = AtomicU64::new(1);
+static HIDDEN_SYMBOLS: OnceLock<HashSet<String>> = OnceLock::new();
+fn hidden_symbols() -> &'static HashSet<String> {
+    HIDDEN_SYMBOLS.get_or_init(HashSet::new)
+}
 
 #[repr(C)]
 #[derive(Clone, Copy, Debug)]
@@ -88,6 +94,7 @@ struct Session {
 struct Snapshot {
     info: Info,
     text: [String; 4],
+    candidate_page: CandidatePage,
 }
 #[derive(Default)]
 struct Registry {
@@ -143,6 +150,34 @@ pub extern "C" fn a30_abi_version() -> u32 {
     1
 }
 
+/// Set the process-wide system-font exclusions before opening any code tables.
+/// # Safety
+/// `bytes` supplies `length` readable UTF-8 bytes, one symbol per line.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn a30_configure_hidden_symbols(bytes: *const u8, length: u64) -> Reply {
+    boundary(|_| {
+        if bytes.is_null() || length == 0 || length > 65536 {
+            return Err(INVALID_ARGUMENT);
+        }
+        // SAFETY: the caller supplies the checked byte range for this call.
+        let bytes = unsafe { std::slice::from_raw_parts(bytes, length as usize) };
+        let text = std::str::from_utf8(bytes).map_err(|_| INVALID_ARGUMENT)?;
+        let mut hidden = HashSet::new();
+        for value in text.lines() {
+            if value.is_empty() || value.len() > 32 || value.chars().any(char::is_control) {
+                return Err(INVALID_ARGUMENT);
+            }
+            hidden.insert(value.to_owned());
+        }
+        if let Err(attempted) = HIDDEN_SYMBOLS.set(hidden)
+            && hidden_symbols() != &attempted
+        {
+            return Err(INVALID_ARGUMENT);
+        }
+        Ok(hidden_symbols().len() as u64)
+    })
+}
+
 /// Atomically replace the current thread's book. Invalid input preserves it.
 /// Contexts finish their existing composition before switching to the new book.
 /// # Safety
@@ -185,7 +220,8 @@ pub unsafe extern "C" fn a30_phrase_suggester_create(bytes: *const u8, length: u
         if path.contains('\0') {
             return Err(INVALID_ARGUMENT);
         }
-        let suggester = PhraseSuggester::load(path).map_err(|_| BAD_DATA)?;
+        let suggester = PhraseSuggester::load_with_hidden_symbols(path, hidden_symbols())
+            .map_err(|_| BAD_DATA)?;
         let handle = id()?;
         r.phrase_suggesters.insert(handle, suggester);
         Ok(handle)
@@ -229,6 +265,7 @@ pub unsafe extern "C" fn a30_phrase_suggest(handle: u64, bytes: *const u8, lengt
             Snapshot {
                 info: Info::error(OK),
                 text: [output, String::new(), String::new(), String::new()],
+                candidate_page: CandidatePage::default(),
             },
         );
         Ok(result)
@@ -253,7 +290,12 @@ pub unsafe extern "C" fn a30_lookup_create(bytes: *const u8, length: u64, phonet
         if path.contains('\0') {
             return Err(INVALID_ARGUMENT);
         }
-        let data = array30_core::lookup::Lookup::load(path, phonetic != 0).map_err(|_| BAD_DATA)?;
+        let data = array30_core::lookup::Lookup::load_with_hidden_symbols(
+            path,
+            phonetic != 0,
+            hidden_symbols(),
+        )
+        .map_err(|_| BAD_DATA)?;
         let id = id()?;
         r.lookups.insert(id, data);
         Ok(id)
@@ -306,6 +348,7 @@ pub unsafe extern "C" fn a30_lookup_query(
             Snapshot {
                 info: Info::error(OK),
                 text: [output, String::new(), String::new(), String::new()],
+                candidate_page: CandidatePage::default(),
             },
         );
         Ok(id)
@@ -329,7 +372,7 @@ pub unsafe extern "C" fn a30_data_create(bytes: *const u8, length: u64) -> Reply
         if path.contains('\0') {
             return Err(INVALID_ARGUMENT);
         }
-        let data = Data::load(path).map_err(|_| BAD_DATA)?;
+        let data = Data::load_with_hidden_symbols(path, hidden_symbols()).map_err(|_| BAD_DATA)?;
         let handle = id()?;
         r.data.insert(
             handle,
@@ -428,6 +471,41 @@ pub extern "C" fn a30_key(handle: u64, code: u32, flags: u32) -> Reply {
 pub extern "C" fn a30_key_with_shift(handle: u64, code: u32, flags: u32, side: u32) -> Reply {
     key_impl(handle, code, flags, Some(side))
 }
+/// TSF may ask about the same key more than once before delivering it. Run the
+/// existing engine on a disposable context and settings copy, never the session.
+#[unsafe(no_mangle)]
+pub extern "C" fn a30_key_would_handle(handle: u64, code: u32, flags: u32, side: u32) -> Reply {
+    boundary(|r| {
+        if code > 127 || flags > 63 || side > 3 {
+            return Err(INVALID_ARGUMENT);
+        }
+        let session = r.sessions.get(&handle).ok_or(BAD_HANDLE)?;
+        if session.faulted {
+            return Err(FAULTED);
+        }
+        let mut context = session.context.clone();
+        context.update_personal_phrases(Arc::clone(&r.personal));
+        let mut settings = *session.shared.settings.borrow();
+        let key = Key {
+            code: code as u8,
+            shift: flags & 1 != 0,
+            caps: flags & 2 != 0,
+            control: flags & (4 | 32) != 0,
+            alt: flags & 8 != 0,
+            num: flags & 16 != 0,
+        };
+        let handled = context
+            .handle_key_with_shift(
+                &session.shared.data,
+                &mut settings,
+                key,
+                *session.shared.punctuation.borrow(),
+                side as u8,
+            )
+            .map_err(|_| INVALID_ARGUMENT)?;
+        Ok(u64::from(handled))
+    })
+}
 fn key_impl(handle: u64, code: u32, flags: u32, side: Option<u32>) -> Reply {
     boundary(|r| {
         if code > 127 || flags > 63 || side.is_some_and(|s| s > 3) {
@@ -485,6 +563,7 @@ fn key_impl(handle: u64, code: u32, flags: u32, side: Option<u32>) -> Reply {
                     notices: notices as u32,
                 },
                 text: [pending, committed, candidates, notification],
+                candidate_page: s.context.candidate_page(&s.shared.data),
             })
         })?;
         let result = id()?;
@@ -501,6 +580,65 @@ pub extern "C" fn a30_result_info(handle: u64) -> Info {
         Ok(None) => Info::error(BAD_HANDLE),
         Err(_) => Info::error(PANIC),
     }
+}
+/// Additive candidate metadata. The owned snapshot remains valid after context reset.
+#[unsafe(no_mangle)]
+pub extern "C" fn a30_result_candidate_meta(handle: u64, field: u32) -> Reply {
+    boundary(|r| {
+        let page = &r.results.get(&handle).ok_or(BAD_HANDLE)?.candidate_page;
+        match field {
+            0 => Ok(page.items.len() as u64),
+            1 => Ok(page.page_start as u64),
+            2 => Ok(page.selection_keys.len() as u64),
+            _ => Err(INVALID_ARGUMENT),
+        }
+    })
+}
+#[unsafe(no_mangle)]
+pub extern "C" fn a30_result_candidate_key(handle: u64, slot: u32) -> Reply {
+    boundary(|r| {
+        let page = &r.results.get(&handle).ok_or(BAD_HANDLE)?.candidate_page;
+        page.selection_keys
+            .get(slot as usize)
+            .map(|key| u64::from(*key))
+            .ok_or(INVALID_ARGUMENT)
+    })
+}
+/// # Safety
+/// Caller supplies `capacity` writable bytes; null with zero capacity queries size.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn a30_result_candidate_copy(
+    handle: u64,
+    index: u32,
+    destination: *mut u8,
+    capacity: u64,
+) -> Reply {
+    let mut required = 0;
+    let mut reply = boundary(|r| {
+        if destination.is_null() && capacity != 0 {
+            return Err(INVALID_ARGUMENT);
+        }
+        let page = &r.results.get(&handle).ok_or(BAD_HANDLE)?.candidate_page;
+        let value = page.items.get(index as usize).ok_or(INVALID_ARGUMENT)?;
+        required = value.len() as u64;
+        if capacity < required {
+            return Err(BUFFER_TOO_SMALL);
+        }
+        if required != 0 {
+            if destination.is_null() {
+                return Err(INVALID_ARGUMENT);
+            }
+            // SAFETY: capacity was checked; the caller owns this writable storage.
+            unsafe {
+                std::ptr::copy_nonoverlapping(value.as_ptr(), destination, value.len());
+            }
+        }
+        Ok(required)
+    });
+    if reply.status == BUFFER_TOO_SMALL {
+        reply.value = required;
+    }
+    reply
 }
 /// # Safety
 /// For a successful nonempty copy, `destination` must reference at least `capacity`
@@ -688,6 +826,72 @@ mod tests {
         a30_result_release(old.value);
         a30_context_release(ctx);
         a30_data_release(data);
+    }
+    #[test]
+    fn repeated_key_preview_preserves_text_candidates_effects_and_shared_settings() {
+        let plain_data = data();
+        let preview_data = data();
+        for data in [plain_data, preview_data] {
+            assert_eq!(a30_punctuation_settings_set(data, 1, 1).status, OK);
+        }
+        let plain = a30_context_create(plain_data).value;
+        let preview = a30_context_create(preview_data).value;
+        let mut events: Vec<_> = "h2hg cpu \u{1f}1\u{1b},,sp,,spw1 1\u{1b}`1h\u{1b}"
+            .bytes()
+            .map(|code| (u32::from(code), 0, 0))
+            .collect();
+        events.extend([(65, 1, 1), (65, 1, 2), (63, 1, 2), (67, 4, 0)]);
+        for (code, flags, side) in events {
+            let before = a30_settings_get(preview_data).value;
+            let prediction = a30_key_would_handle(preview, code, flags, side);
+            assert_eq!(prediction.status, OK);
+            for _ in 0..3 {
+                assert_eq!(
+                    a30_key_would_handle(preview, code, flags, side).value,
+                    prediction.value
+                );
+                assert_eq!(a30_settings_get(preview_data).value, before);
+            }
+            let a = a30_key_with_shift(plain, code, flags, side);
+            let b = a30_key_with_shift(preview, code, flags, side);
+            assert_eq!((a.status, b.status), (OK, OK));
+            assert_eq!(
+                u64::from(a30_result_info(b.value).handled),
+                prediction.value
+            );
+            assert_eq!(
+                format!("{:?}", a30_result_info(a.value)),
+                format!("{:?}", a30_result_info(b.value))
+            );
+            for field in 0..4 {
+                assert_eq!(text(a.value, field), text(b.value, field));
+            }
+            a30_result_release(a.value);
+            a30_result_release(b.value);
+        }
+        assert_eq!(
+            a30_key_would_handle(preview, 128, 0, 0).status,
+            INVALID_ARGUMENT
+        );
+        assert_eq!(
+            a30_key_would_handle(preview, 65, 64, 0).status,
+            INVALID_ARGUMENT
+        );
+        assert_eq!(
+            a30_key_would_handle(preview, 65, 0, 4).status,
+            INVALID_ARGUMENT
+        );
+        assert_eq!(
+            std::thread::spawn(move || a30_key_would_handle(preview, 65, 0, 0).status)
+                .join()
+                .unwrap(),
+            BAD_HANDLE
+        );
+        for (ctx, data) in [(plain, plain_data), (preview, preview_data)] {
+            a30_context_release(ctx);
+            a30_data_release(data);
+        }
+        assert_eq!(a30_key_would_handle(preview, 65, 0, 0).status, BAD_HANDLE);
     }
     #[test]
     fn abi_layout() {
@@ -912,6 +1116,51 @@ mod tests {
         a30_result_release(next);
         a30_context_release(ctx);
         a30_data_release(data);
+    }
+    #[test]
+    fn candidate_snapshot_is_owned_and_bounded() {
+        let data = data();
+        let ctx = a30_context_create(data).value;
+        for code in b"pjki" {
+            let result = key(ctx, *code);
+            a30_result_release(result);
+        }
+        let result = key(ctx, b' ');
+        assert!(a30_result_candidate_meta(result, 0).value >= 6);
+        assert_eq!(a30_result_candidate_meta(result, 1).value, 0);
+        assert_eq!(a30_result_candidate_key(result, 4).value, u64::from(b'5'));
+        a30_context_release(ctx);
+        a30_data_release(data);
+        let mut buffer = [42; 4];
+        // SAFETY: both calls receive valid writable storage; short copies must be atomic.
+        unsafe {
+            let size = a30_result_candidate_copy(result, 4, std::ptr::null_mut(), 0);
+            assert_eq!((size.status, size.value), (BUFFER_TOO_SMALL, 4));
+            assert_eq!(
+                a30_result_candidate_copy(result, 4, buffer.as_mut_ptr(), 3).status,
+                BUFFER_TOO_SMALL
+            );
+            assert_eq!(buffer, [42; 4]);
+            assert_eq!(
+                a30_result_candidate_copy(result, 4, buffer.as_mut_ptr(), 4).status,
+                OK
+            );
+            assert_eq!(std::str::from_utf8(&buffer).unwrap(), "𫠞");
+            assert_eq!(
+                a30_result_candidate_copy(result, u32::MAX, std::ptr::null_mut(), 0).status,
+                INVALID_ARGUMENT
+            );
+        }
+        assert_eq!(
+            a30_result_candidate_meta(result, 3).status,
+            INVALID_ARGUMENT
+        );
+        assert_eq!(
+            a30_result_candidate_key(result, 10).status,
+            INVALID_ARGUMENT
+        );
+        a30_result_release(result);
+        assert_eq!(a30_result_candidate_meta(result, 0).status, BAD_HANDLE);
     }
     #[cfg(feature = "test-hooks")]
     #[test]

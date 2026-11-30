@@ -1,6 +1,6 @@
 //! Local reverse lookup. The three Array tables remain the only code authority.
 use crate::{Error, Mode, Table};
-use std::{fmt::Write, path::Path};
+use std::{collections::HashSet, fmt::Write, path::Path};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub struct Entry {
@@ -30,13 +30,25 @@ pub struct Lookup {
 impl Lookup {
     /// Resources directory containing Array/ and (optionally) LookupData/.
     pub fn load(resources: impl AsRef<Path>, phonetic: bool) -> Result<Self, Error> {
+        Self::load_with_hidden_symbols(resources, phonetic, &HashSet::new())
+    }
+    pub fn load_with_hidden_symbols(
+        resources: impl AsRef<Path>,
+        phonetic: bool,
+        hidden: &HashSet<String>,
+    ) -> Result<Self, Error> {
         let resources = resources.as_ref();
         let mut entries = Vec::new();
         for (kind, file) in ["array30.cin", "array-shortcode.cin", "array-special.cin"]
             .iter()
             .enumerate()
         {
-            let table = Table::load(resources.join("Array").join(file))?;
+            let path = resources.join("Array").join(file);
+            let table = if kind == 0 {
+                Table::load_general(path, hidden)?
+            } else {
+                Table::load(path)?
+            };
             let mut previous = "";
             let mut position = 0_u16;
             for (key, value) in table.entries() {

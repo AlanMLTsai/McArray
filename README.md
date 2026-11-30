@@ -31,12 +31,12 @@
 
 ## 下載與安裝
 
-**麥香行列 0.6.8（build 25），Apple Silicon Mac 社群試用版。** 安裝請下載 `McArray-0.6.8-mac-arm64.pkg`。版本頁也提供原始碼、檔案檢查碼與授權說明。[下載 Mac 安裝包](https://github.com/AlanMLTsai/McArray/releases/download/v0.6.8/McArray-0.6.8-mac-arm64.pkg) ／ [0.6.8 版本頁](https://github.com/AlanMLTsai/McArray/releases/tag/v0.6.8)
+**麥香行列 0.6.8（build 25）** 適用於 Apple Silicon Mac。安裝請下載 `McArray-0.6.8-mac-arm64.pkg`。版本頁也提供原始碼、檔案檢查碼與授權說明。[下載 Mac 安裝包](https://github.com/AlanMLTsai/McArray/releases/download/v0.6.8/McArray-0.6.8-mac-arm64.pkg) ／ [0.6.8 版本頁](https://github.com/AlanMLTsai/McArray/releases/tag/v0.6.8)
 
 - 適用於 Apple Silicon（M 系列晶片）Mac；本版沒有 Intel Mac 或 Windows 安裝包。
 - App 使用本機完整性簽章；安裝包未使用 Apple Developer ID 簽署，亦未經 Apple 公證。
 - 已在 Apple M4 Max／macOS 27.2.1 安裝並完成試打。建置設定的最低系統版本為 macOS 12，較舊系統仍待實機確認。
-- 首次安裝、瀏覽器下載後的系統放行及其他 Mac 的實際操作，仍待社群試用回報。
+- 首次安裝、瀏覽器下載後的系統放行及其他 Mac 的實際操作，仍待使用者回報。
 
 請先閱讀 [安裝與更新](docs/INSTALL.md)，再依 [操作說明](docs/USAGE.md)使用。已安裝「行列30 Rust」或「行列30」Rust 版的使用者可直接更新，原有設定、個人詞庫與常用符號沿用。
 

@@ -42,13 +42,81 @@
 
 ## 主要功能
 
-- 行列30輸入、簡碼、特別碼、詞彙與聯想詞。
-- 「行列查碼」：貼字查碼、注音查字、候選字旁的簡碼與特別碼提示。
-- 個人詞庫：新增、編輯、刪除、詞碼建議與批次匯入。
-- 符號分類面板、十格常用符號、日期與時間。
-- 直接中文標點；按住左 Shift 輸入小寫英文，右 Shift 輸入大寫英文。
+以下畫面取自麥香行列 Mac 0.6.8（build 25）。個人詞庫使用示範詞句。
 
-按 Esc 下方的反引號鍵，選「常用符號」，即可輸入 ✓、✔、✗、✘ 和 ✉。這次保留前版新增的 320 個符號，移除 20 個需要額外字型的符號和 1 個 Unicode 保留編號。在測試用 Mac 上，15 個分類合計 1,290 個符號，其中「常用符號」一頁有 26 個。
+### 行列30 選字與聯想詞
+
+下圖按了 **6−**（H 鍵），第二格是「病」，按 **2** 就能選取。「簡 6− [2]」是這個字的簡碼提示。輸入整個詞也有詞碼，例如打 **2↓ 0− 3↓ 5−** 再按單引號，就能輸入內建詞「台灣」。
+
+<img src="https://github.com/AlanMLTsai/McArray/releases/download/v0.6.8/McArray-0.6.8-candidates.png" alt="行列候選列顯示方、病、施等十個字，病在第二格，下方標示簡 6− [2]" width="782">
+
+開啟聯想詞後，打出「大」會出現「家」、「學」等候選。這時按 **Shift＋1** 就能接成「大家」。有特別碼的候選字，下方也會顯示「特」和對應的鍵位。
+
+<img src="https://github.com/AlanMLTsai/McArray/releases/download/v0.6.8/McArray-0.6.8-association.png" alt="輸入大之後的聯想詞候選列，Shift＋1 選家，Shift＋2 選學；家下方列有簡碼及特別碼" width="840">
+
+### 行列查碼
+
+按 **Option＋／** 開啟「行列查碼」。在「貼字查碼」貼上「她喜歡行列」，點左側的「她」，右側就會列出讀音、一般碼、簡碼和特別碼。
+
+<img src="https://github.com/AlanMLTsai/McArray/releases/download/v0.6.8/McArray-0.6.8-lookup.png" alt="貼字查碼選到她，右側列出一般碼 2↑ 5− 3− 2−、簡碼位置和特別碼 2↑ 2−" width="650">
+
+<details>
+<summary>只知道讀音時，怎麼查「她」？</summary>
+
+切到「注音查字」，用標準注音鍵輸入 **ㄊㄚ**，按空白鍵指定一聲，再從同音字裡點「她」，就能查到相同的行列碼。
+
+<img src="https://github.com/AlanMLTsai/McArray/releases/download/v0.6.8/McArray-0.6.8-phonetic.png" alt="注音查字輸入ㄊㄚ，左側可選他、她、它等同音字，右側顯示她的行列碼" width="650">
+
+</details>
+
+### 個人詞庫
+
+從輸入來源選單開啟「個人詞庫…」，新增常打的詞句。以「麥香行列」為例，可以採用建議詞碼，也可以自己指定。儲存後，點左側清單中的詞就能修改或刪除。
+
+<img src="https://github.com/AlanMLTsai/McArray/releases/download/v0.6.8/McArray-0.6.8-dictionary.png" alt="個人詞庫左側有台灣、行列輸入法、麥香行列三筆示範詞，右側可編輯麥香行列的詞句和詞碼" width="720">
+
+<details>
+<summary>看一次匯入多個詞的預覽</summary>
+
+點「批次匯入…」後，可以貼上每行一個詞的清單，也可以讀取純文字檔。按「預覽詞碼」會看到下圖。「台灣」已經在詞庫裡，會略過。替「鍵盤練習」選好詞碼後，按「匯入」就會加入「鍵盤練習」和「中文輸入」兩筆。
+
+<img src="https://github.com/AlanMLTsai/McArray/releases/download/v0.6.8/McArray-0.6.8-import.png" alt="批次匯入預覽列出三筆詞，台灣標為重複略過，鍵盤練習和中文輸入標為可匯入" width="760">
+
+</details>
+
+### 符號、日期與時間
+
+按 **Esc 下方的反引號鍵** 開啟符號面板，在左側選「常用符號」，點一下就能輸入 **✓、✔、✗、✘ 或 ✉**。在測試用 Mac 上，這個分類的 26 個符號剛好一頁就能看完。
+
+<img src="https://github.com/AlanMLTsai/McArray/releases/download/v0.6.8/McArray-0.6.8-common-symbols.png" alt="符號面板選到常用符號，26 個符號在同一頁，可看到細、粗兩種勾號與叉號，以及信封" width="700">
+
+這台 Mac 的 15 個分類合計 1,290 個符號。0.6.8 保留前版新增的 320 個符號，移除 20 個需要額外字型的符號和 1 個 Unicode 保留編號。
+
+<details>
+<summary>看首頁十格常用符號，以及日期／時間選單</summary>
+
+最常用的十個符號可以放在「常用首頁」，按 **1 到 9 或 0** 直接輸入對應的符號。例如下圖的 **2** 是「★」。點「管理常用」可以更換符號或調整位置。
+
+<img src="https://github.com/AlanMLTsai/McArray/releases/download/v0.6.8/McArray-0.6.8-favorites.png" alt="常用首頁顯示十個有數字的格子，2 是星號，3 到 6 是方向箭頭，0 是攝氏度" width="700">
+
+在符號面板按 **D**，再按 **1 到 8** 選格式即可插入當下的日期或時間。下圖以同一個下午 2 點 05 分示範西元、民國和 24 小時制等寫法。
+
+<img src="https://github.com/AlanMLTsai/McArray/releases/download/v0.6.8/McArray-0.6.8-date-time.png" alt="日期與時間選單列出八種格式，包括西元及民國日期、14:05、下午 2:05 和日期加時間" width="374">
+
+</details>
+
+### 中文標點與左右 Shift
+
+打中文時也能直接輸入 **Mac？**。按住右 Shift 打 **M**，換左 Shift 打 **A、C**，最後按 **Shift＋／** 就會得到全形問號「？」。
+
+<details>
+<summary>看「直接輸入中文標點」與「右 Shift 輸入大寫英文」的設定位置</summary>
+
+在「麥香行列偏好設定…」選左側的「行列」，就能個別開關這兩項功能。開啟直接中文標點時，**Shift＋3、4、5** 也能直接打出「＃、＄、％」。
+
+<img src="https://github.com/AlanMLTsai/McArray/releases/download/v0.6.8/McArray-0.6.8-shift-punctuation.png" alt="行列偏好設定已勾選直接輸入中文標點與右 Shift 輸入大寫英文，並列出各個標點快捷鍵" width="640">
+
+</details>
 
 ## 資料與隱私
 
